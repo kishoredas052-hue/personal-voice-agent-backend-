@@ -5,4 +5,4 @@ pydantic>=2.11.0
 yfinance
 apscheduler
 requests
-
+pytz
