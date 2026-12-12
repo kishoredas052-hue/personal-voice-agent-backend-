@@ -194,7 +194,27 @@ def parse_command_with_gemini(user_text: str) -> Dict[str, Any]:
         ),
     )
     return json.loads(response.text)
+from datetime import datetime
+import pytz
 
+def ask_live_web(user_text: str) -> str:
+    ist_now = datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%A, %d %B %Y, %I:%M %p IST")
+    response = client.models.generate_content(
+        model=MODEL_ID,
+        contents=f"Current date and time in India: {ist_now}.\nUser question: {user_text}",
+        config=types.GenerateContentConfig(
+            system_instruction=(
+                "You are Nova, Kishore's personal voice assistant. "
+                "Answer in natural, conversational Hindi/Hinglish in 2-4 crisp sentences suitable for voice output. "
+                "Use Google Search for live news, stock market prices, company data, or current events. "
+                "Do not use markdown bullet symbols (* or #)."
+            ),
+            tools=[{"google_search": {}}],
+            temperature=0.3,
+        ),
+    )
+    return response.text
+    
 # ==========================================
 # 6. API ENDPOINTS (ANDROID APK CONNECTS HERE)
 # ==========================================
@@ -249,7 +269,10 @@ def execute_voice_command(req: CommandRequest):
     elif action == "auto_type":
         # Yeh action Android APK ki Accessibility Service khud execute karegi
         execution_result = "ready_for_android_accessibility"
-
+    else:
+        voice_reply = ask_live_web(req.command)
+        execution_result = "live_web_answered"
+    
     return {
         "status": "success",
         "action": action,
